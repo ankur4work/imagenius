@@ -414,16 +414,15 @@ export async function uploadAndReplaceImage(admin, productId, originalMediaId, o
   });
 }
 
-// Alt text is generated with OpenAI only (gpt-4o-mini vision). There is
-// deliberately no second provider and no provider switch: one vision API is one
-// thing to fund, hold a key for, and disclose in the App Store listing.
+// Alt text is generated through OpenRouter (currently google/gemini-2.0-flash-001,
+// an OpenAI-compatible vision endpoint). There is deliberately no second
+// provider and no provider switch: one vision API is one thing to fund, hold a
+// key for, and disclose in the App Store listing.
 //
 // Width of the image variant handed to the vision model.
 //
-// OpenAI prices vision by how much image it has to ingest, and a
-// full-resolution Shopify product photo is expensive: one measured at 14,245
-// tokens for a single caption, roughly $0.0022 an image, which at the Growth
-// quota of 15,000 images is about $33/month against a $49 plan.
+// Vision models price by how much image they have to ingest, and a
+// full-resolution Shopify product photo is expensive to feed in at scale.
 //
 // Shopify's CDN resizes on request, so asking for a 512px variant cuts the
 // token count several times over while leaving more than enough detail for the
@@ -463,18 +462,22 @@ function tidyAlt(raw, productTitle) {
   return altText || `${productTitle} - product image`;
 }
 
+const OPENROUTER_MODEL = "google/gemini-2.0-flash-001";
+
 async function altTextOpenAI(imageUrl, productTitle) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("OPENAI_API_KEY not configured");
-  // OpenAI vision fetches the image URL itself, so no base64 download needed.
-  const response = await timedFetch("https://api.openai.com/v1/chat/completions", {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) throw new Error("OPENROUTER_API_KEY not configured");
+  // The vision model fetches the image URL itself, so no base64 download needed.
+  const response = await timedFetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${apiKey}`,
+      "HTTP-Referer": "https://imagenius.site",
+      "X-Title": "Imagenius",
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: OPENROUTER_MODEL,
       max_tokens: 150,
       temperature: 0.4,
       messages: [{
@@ -491,7 +494,7 @@ async function altTextOpenAI(imageUrl, productTitle) {
     // 429 insufficient_quota while the key still authenticates fine, so a bare
     // status code reads as a rate limit that will pass on its own — and it
     // never does.
-    throw new Error(`OpenAI API error ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    throw new Error(`OpenRouter API error ${response.status}: ${(await response.text()).slice(0, 200)}`);
   }
   const result = await response.json();
   return tidyAlt(result.choices?.[0]?.message?.content, productTitle);
@@ -503,7 +506,7 @@ export async function generateAIAltText(imageUrl, productTitle) {
   } catch (error) {
     // Never fail the optimization over alt text — the image is still worth
     // compressing. The generic caption is the signal that generation failed.
-    console.error("[ALT] OpenAI generation failed:", error?.message || error);
+    console.error("[ALT] OpenRouter generation failed:", error?.message || error);
     return `${productTitle} - product image`;
   }
 }

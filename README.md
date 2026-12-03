@@ -16,16 +16,16 @@ only the name, domain and hosting moved.
 
 ## Configuration status
 
-Deploying to `https://imagenius.site` on a plain Docker Compose stack — see
-`DEPLOYMENT.md`.
+Deployed and running at `https://imagenius.site` on a plain Docker Compose
+stack — see `DEPLOYMENT.md`.
 
 | Value | Status |
 |---|---|
-| `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | ⏳ pending — new Imagenius app credentials to be supplied |
-| `SHOPIFY_APP_URL` / `application_url` | ✅ `https://imagenius.site` |
-| `client_id` in `shopify.app.toml` | ⏳ still the old ImageAi Max client_id as a placeholder — replace once the Imagenius app exists in the Dev Dashboard, then re-run `shopify app deploy` |
-| `OPENAI_API_KEY` | ⏳ pending |
-| `DATABASE_URL` | ⏳ pending — new Postgres instance on the new server, not shared with any sibling app |
+| `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | ✅ set (Imagenius app credentials) |
+| `SHOPIFY_APP_URL` / `application_url` | ✅ `https://imagenius.site`, confirmed |
+| `client_id` in `shopify.app.toml` | ✅ set — **not yet pushed** to Shopify; run `shopify app deploy --allow-updates` before testing install/auth |
+| `OPENROUTER_API_KEY` | ✅ set (`google/gemini-2.0-flash-001`). **Not yet exercised** — confirm with the "Test API key" button on the Alt text page |
+| `DATABASE_URL` | ✅ set — fresh Postgres on the new server, not shared with any sibling app |
 | `SUPPORT_EMAIL` | ⏳ pending |
 | `SHOPIFY_APP_HANDLE` | ⚠️ assumed `imagenius`, **not verified.** Confirm against a real install URL — see below |
 
@@ -90,30 +90,33 @@ history.
 | `SCOPES` | yes | `write_products,write_files` |
 | `SHOPIFY_APP_HANDLE` | yes | Path segment in the hosted pricing URL — see below |
 | `DATABASE_URL` | yes | PostgreSQL connection string |
-| `OPENAI_API_KEY` | feature | AI alt text (the only provider). Unset **or unfunded** ⇒ falls back to `"<title> - product image"` |
+| `OPENROUTER_API_KEY` | feature | AI alt text (the only provider). Unset **or unfunded** ⇒ falls back to `"<title> - product image"` |
 | `GOOGLE_PAGESPEED_API_KEY` | optional | Raises PageSpeed quota. Unset ⇒ keyless endpoint (low shared daily cap) |
 | `SUPPORT_EMAIL` | listing | Contact address on the public `/privacy` page |
 | `DEV_PLAN_OVERRIDE` | dev only | Force a tier (`starter`/`growth`/`pro`). **Never set in production** |
 | `DEV_PLAN_OVERRIDE_SHOP` | dev only | Scope the override to one shop |
 
-### AI alt text runs on OpenAI only
+### AI alt text runs on OpenRouter only
 
-`gpt-4o-mini` vision, in both `app/optimize.server.js` (during an optimization
-run) and `app/routes/app.alttextsuggestions.jsx` (the bulk generator). There is
-no second provider by design.
+`google/gemini-2.0-flash-001` vision, called through OpenRouter's
+OpenAI-compatible `/chat/completions` endpoint, in both `app/optimize.server.js`
+(during an optimization run) and `app/routes/app.alttextsuggestions.jsx` (the
+bulk generator). There is no second provider by design. OpenRouter was chosen
+over calling OpenAI directly to keep billing/key management on one low-cost
+vision model; swapping models later is a one-line change
+(`OPENROUTER_MODEL` in both files) since OpenRouter exposes many vision models
+behind the same request shape.
 
-**An unfunded OpenAI key looks identical to a working one.** It still
-authenticates — `/v1/models` returns 200 — but every completion returns
-`429 insufficient_quota`, so the app appears configured while every image falls
-back to its product title. Both call sites include the response body in the
-error for this reason; a bare `429` reads as a transient rate limit that will
-clear on its own, and it never does. The "Test API key" button on the alt text
-page makes a real completion call, not an auth check, for exactly this reason.
+**An unfunded OpenRouter key looks identical to a working one.** It still
+authenticates, but every completion returns `429 insufficient_quota`, so the
+app appears configured while every image falls back to its product title. Both
+call sites include the response body in the error for this reason; a bare
+`429` reads as a transient rate limit that will clear on its own, and it never
+does. The "Test API key" button on the alt text page makes a real completion
+call, not an auth check, for exactly this reason.
 
 Only the full-resolution original is compressed; the **vision** call is sent a
 512px CDN variant (`visionUrl()`), which cuts the token cost several times over.
-A full-size product photo measured 14,245 tokens for one caption — about $33/mo
-of OpenAI spend against a $49 Growth plan.
 
 ### `GOOGLE_PAGESPEED_API_KEY` is optional, and a wrong key is worse than none
 
@@ -246,8 +249,9 @@ the first two acknowledge; `shop/redact` deletes the shop's sessions, usage
 counters and settings. Unsigned requests are rejected (HMAC verified before the
 handler runs).
 
-The app sends image URLs to OpenAI (`gpt-4o-mini` vision) for alt-text
-generation, and product URLs to the Google PageSpeed Insights API. **Both must
+The app sends image URLs to OpenRouter (`google/gemini-2.0-flash-001` vision)
+for alt-text generation, and product URLs to the Google PageSpeed Insights
+API. **Both must
 be disclosed in the App Store listing and privacy policy** — they are, in
 `app/routes/privacy.jsx`, which is served unauthenticated at `/privacy` so a
 reviewer can read it without installing.

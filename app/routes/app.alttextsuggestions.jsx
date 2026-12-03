@@ -45,7 +45,7 @@ const PAGE_SIZE = 20;
 // or browser timeout — the client drives the loop and shows live progress.
 const GEN_BATCH_SIZE = 5;
 
-// Prefer IPv4 + cap every upstream call so a slow OpenAI/CDN response can never
+// Prefer IPv4 + cap every upstream call so a slow OpenRouter/CDN response can never
 // stall a request indefinitely. A monolithic flow with no cap hangs for minutes
 // and makes the feature look broken.
 let dnsConfigured = false;
@@ -66,31 +66,35 @@ async function fetchWithTimeout(url, opts = {}, timeoutMs = 20000) {
   }
 }
 
+const OPENROUTER_MODEL = 'google/gemini-2.0-flash-001';
+
 // Verify the key with a real completion, not an auth check.
 //
-// An OpenAI account with no credit still authenticates — /v1/models returns
-// 200 — but every completion comes back 429 insufficient_quota. Checking auth
-// alone reports a dead key as healthy.
+// An account with no credit still authenticates — /v1/models returns 200 —
+// but every completion comes back 429 insufficient_quota. Checking auth alone
+// reports a dead key as healthy.
 async function verifyOpenAIKey() {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return { success: false, error: 'API key not configured' };
 
   try {
-    const response = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+    const response = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': 'https://imagenius.site',
+        'X-Title': 'Imagenius',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: OPENROUTER_MODEL,
         max_tokens: 10,
         messages: [{ role: 'user', content: 'Reply with just: working' }]
       })
     }, 15000);
 
     if (response.ok) {
-      return { success: true, workingModel: 'gpt-4o-mini', message: 'API key verified — using gpt-4o-mini.' };
+      return { success: true, workingModel: OPENROUTER_MODEL, message: `API key verified — using ${OPENROUTER_MODEL}.` };
     }
     const errorData = await response.json().catch(() => ({}));
     return { success: false, error: `API error: ${errorData.error?.message || response.status}` };
@@ -325,10 +329,11 @@ function calculateSeoScore(altText) {
   return Math.min(score, 100);
 }
 
-// OpenAI (gpt-4o-mini vision) is the only alt-text provider. One vision API is
-// one thing to fund, hold a key for, and disclose in the App Store listing.
+// OpenRouter (google/gemini-2.0-flash-001 vision) is the only alt-text
+// provider. One vision API is one thing to fund, hold a key for, and disclose
+// in the App Store listing.
 //
-// Note the failure mode this leaves. An OpenAI account with no credit still
+// Note the failure mode this leaves. An account with no credit still
 // authenticates, but every completion comes back 429 insufficient_quota, so the
 // key looks correctly configured while every image silently falls back to its
 // product title. generateWithOpenAI includes the response body in the thrown
@@ -338,17 +343,19 @@ async function generateAIAltText(imageUrl, productTitle) {
 }
 
 async function generateWithOpenAI(imageUrl, productTitle) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error('OPENAI_API_KEY not configured');
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) throw new Error('OPENROUTER_API_KEY not configured');
 
-  const response = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+  const response = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
+      'HTTP-Referer': 'https://imagenius.site',
+      'X-Title': 'Imagenius',
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
+      model: OPENROUTER_MODEL,
       max_tokens: 150,
       temperature: 0.4,
       messages: [{
@@ -381,7 +388,7 @@ Return ONLY the alt text, nothing else.`
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`OpenAI API error: ${response.status} - ${errorText}`);
+    throw new Error(`OpenRouter API error: ${response.status} - ${errorText}`);
   }
 
   const result = await response.json();
@@ -421,7 +428,7 @@ function generateSmartFallback(productTitle, imageUrl) {
 /* -------------------------------------------------------------------------- */
 
 const PROVIDER_OPTIONS = [
-  { label: 'OpenAI vision', value: 'openai' },
+  { label: 'AI vision (OpenRouter)', value: 'openai' },
   { label: 'No API (fallback)', value: 'fallback' },
 ];
 
@@ -495,7 +502,7 @@ export default function AltTextSuggestions() {
       // (a sentence built from the product title) looks like a real AI
       // description and the failure is invisible.
       if (data.aiError) {
-        setError(`AI generation failed — showing fallback text built from your product title, not a real AI description. Reason: ${data.aiError}. Check the OpenAI API key and that the account has credit.`);
+        setError(`AI generation failed — showing fallback text built from your product title, not a real AI description. Reason: ${data.aiError}. Check the OpenRouter API key and that the account has credit.`);
       }
       setGenProgress(prev => prev ? { ...prev, done: Math.min(prev.total, prev.done + data.suggestions.length) } : prev);
     } else if (data.error) {

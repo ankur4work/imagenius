@@ -11,7 +11,7 @@
 
 import { useLoaderData } from "react-router";
 
-const UPDATED = "8 October 2026";
+const UPDATED = "3 December 2026";
 
 // Set SUPPORT_EMAIL in the environment. The fallback keeps the page from ever
 // being contactless, but a role address is better for a public listing — set
@@ -77,11 +77,13 @@ export default function Privacy() {
         <h2>Third parties the app shares data with</h2>
         <ul>
           <li>
-            <strong>OpenAI</strong> — when AI alt text is generated, the app sends the product
-            title and a link to a reduced-size copy of the product image to OpenAI&rsquo;s API,
-            which returns a written description. OpenAI retrieves the image from Shopify&rsquo;s
-            CDN. This happens only for images you choose to caption, and only on plans that
-            include the alt text feature. Handled under OpenAI&rsquo;s own privacy terms.
+            <strong>OpenRouter</strong> — when AI alt text is generated, the app sends the
+            product title and a link to a reduced-size copy of the product image to
+            OpenRouter&rsquo;s API, which routes the request to its underlying model provider
+            (currently Google Gemini) and returns a written description. The model retrieves
+            the image from Shopify&rsquo;s CDN. This happens only for images you choose to
+            caption, and only on plans that include the alt text feature. Handled under
+            OpenRouter&rsquo;s own privacy terms.
           </li>
           <li>
             <strong>Google PageSpeed Insights</strong> — when you run a page speed report, the
