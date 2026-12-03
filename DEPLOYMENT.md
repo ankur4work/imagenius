@@ -49,20 +49,26 @@ Keep secrets out of the Dockerfile's build stage — `prisma generate` reads onl
 modules, so nothing needs them as build ARGs, and a build ARG persists in
 image layer history.
 
-## Shopify app config — not yet pushed
+## Shopify app config — pushed
 
-`shopify.app.toml` now carries the real Imagenius `client_id`
-(`c3f92f1cee3f130eb37e2feb3bae8d55`), but it has **not been pushed to
-Shopify yet** — editing the TOML alone changes nothing on Shopify's side, push
-it before testing install/auth:
+`shopify.app.toml` (redirect URLs, scopes, webhook subscriptions incl. the
+mandatory compliance webhook) was pushed via `shopify app deploy --allow-updates`,
+released as version **`imagenius-2`**, under org **Pradeep Mahaver**, app
+`imagenius` (app id `455377780737`, org id `251871715`).
 
-```bash
-export SHOPIFY_APP_AUTOMATION_TOKEN=<app automation token>
-shopify app deploy --allow-updates
-```
+Authentication for that deploy went through a one-off interactive device-code
+login (`shopify app deploy` with no token set — it prints a
+`https://accounts.shopify.com/activate-with-code?...` link and polls) because
+no app automation token or service account token was available at the time.
+For repeatable/non-interactive deploys going forward, create a **service
+account token** scoped to this app (Dev Dashboard → Imagenius app → Settings →
+"App CLI automation token" → Manage → Add service account → App development
+permission) and set it as `SHOPIFY_SERVICE_ACCOUNT_TOKEN` — do not set it
+alongside `SHOPIFY_APP_AUTOMATION_TOKEN` or `SHOPIFY_CLI_PARTNERS_TOKEN`, the
+command fails if more than one is set.
 
-Editing the TOML alone changes nothing on Shopify's side — it only takes
-effect after that command runs.
+Re-run `shopify app deploy --allow-updates` after **any** edit to
+`shopify.app.toml` — editing the file alone changes nothing on Shopify's side.
 
 ## Still required before this is launch-ready
 

@@ -23,7 +23,7 @@ stack — see `DEPLOYMENT.md`.
 |---|---|
 | `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | ✅ set (Imagenius app credentials) |
 | `SHOPIFY_APP_URL` / `application_url` | ✅ `https://imagenius.site`, confirmed |
-| `client_id` in `shopify.app.toml` | ✅ set — **not yet pushed** to Shopify; run `shopify app deploy --allow-updates` before testing install/auth |
+| `client_id` in `shopify.app.toml` | ✅ set and pushed to Shopify (`shopify app deploy`, version `imagenius-2`) |
 | `OPENROUTER_API_KEY` | ✅ set (`google/gemma-3-12b-it`). **Not yet exercised** — confirm with the "Test API key" button on the Alt text page |
 | `DATABASE_URL` | ✅ set — fresh Postgres on the new server, not shared with any sibling app |
 | `SUPPORT_EMAIL` | ⏳ pending |
