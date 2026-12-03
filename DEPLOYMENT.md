@@ -20,9 +20,9 @@ No deploy webhook: redeploying means `git pull && docker compose build app && do
 
 ## How it's wired
 
-- **Source:** GitHub repo (rename of `ankur4work/imageAiMax` — see README for
-  the new name/URL once renamed), branch `main`, built from the Dockerfile on
-  the server itself (`docker compose build`).
+- **Source:** `ankur4work/imagenius` on GitHub (renamed from `imageAiMax`),
+  branch `main`, built from the Dockerfile on the server itself
+  (`docker compose build`).
 - **Port:** container `app` listens on `3000`; Caddy is the only service bound
   to `80`/`443` on the host.
 - **Migrations:** container start command is `prisma migrate deploy &&
