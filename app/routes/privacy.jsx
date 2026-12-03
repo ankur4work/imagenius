@@ -80,7 +80,7 @@ export default function Privacy() {
             <strong>OpenRouter</strong> — when AI alt text is generated, the app sends the
             product title and a link to a reduced-size copy of the product image to
             OpenRouter&rsquo;s API, which routes the request to its underlying model provider
-            (currently Google Gemini) and returns a written description. The model retrieves
+            (currently Google Gemma) and returns a written description. The model retrieves
             the image from Shopify&rsquo;s CDN. This happens only for images you choose to
             caption, and only on plans that include the alt text feature. Handled under
             OpenRouter&rsquo;s own privacy terms.

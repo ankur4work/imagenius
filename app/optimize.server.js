@@ -414,7 +414,7 @@ export async function uploadAndReplaceImage(admin, productId, originalMediaId, o
   });
 }
 
-// Alt text is generated through OpenRouter (currently google/gemini-2.0-flash-001,
+// Alt text is generated through OpenRouter (currently google/gemma-3-12b-it,
 // an OpenAI-compatible vision endpoint). There is deliberately no second
 // provider and no provider switch: one vision API is one thing to fund, hold a
 // key for, and disclose in the App Store listing.
@@ -462,7 +462,7 @@ function tidyAlt(raw, productTitle) {
   return altText || `${productTitle} - product image`;
 }
 
-const OPENROUTER_MODEL = "google/gemini-2.0-flash-001";
+const OPENROUTER_MODEL = "google/gemma-3-12b-it";
 
 async function altTextOpenAI(imageUrl, productTitle) {
   const apiKey = process.env.OPENROUTER_API_KEY;

@@ -24,7 +24,7 @@ stack — see `DEPLOYMENT.md`.
 | `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | ✅ set (Imagenius app credentials) |
 | `SHOPIFY_APP_URL` / `application_url` | ✅ `https://imagenius.site`, confirmed |
 | `client_id` in `shopify.app.toml` | ✅ set — **not yet pushed** to Shopify; run `shopify app deploy --allow-updates` before testing install/auth |
-| `OPENROUTER_API_KEY` | ✅ set (`google/gemini-2.0-flash-001`). **Not yet exercised** — confirm with the "Test API key" button on the Alt text page |
+| `OPENROUTER_API_KEY` | ✅ set (`google/gemma-3-12b-it`). **Not yet exercised** — confirm with the "Test API key" button on the Alt text page |
 | `DATABASE_URL` | ✅ set — fresh Postgres on the new server, not shared with any sibling app |
 | `SUPPORT_EMAIL` | ⏳ pending |
 | `SHOPIFY_APP_HANDLE` | ⚠️ assumed `imagenius`, **not verified.** Confirm against a real install URL — see below |
@@ -98,7 +98,7 @@ history.
 
 ### AI alt text runs on OpenRouter only
 
-`google/gemini-2.0-flash-001` vision, called through OpenRouter's
+`google/gemma-3-12b-it` vision, called through OpenRouter's
 OpenAI-compatible `/chat/completions` endpoint, in both `app/optimize.server.js`
 (during an optimization run) and `app/routes/app.alttextsuggestions.jsx` (the
 bulk generator). There is no second provider by design. OpenRouter was chosen
@@ -249,7 +249,7 @@ the first two acknowledge; `shop/redact` deletes the shop's sessions, usage
 counters and settings. Unsigned requests are rejected (HMAC verified before the
 handler runs).
 
-The app sends image URLs to OpenRouter (`google/gemini-2.0-flash-001` vision)
+The app sends image URLs to OpenRouter (`google/gemma-3-12b-it` vision)
 for alt-text generation, and product URLs to the Google PageSpeed Insights
 API. **Both must
 be disclosed in the App Store listing and privacy policy** — they are, in

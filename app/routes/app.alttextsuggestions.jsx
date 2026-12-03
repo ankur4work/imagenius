@@ -66,7 +66,7 @@ async function fetchWithTimeout(url, opts = {}, timeoutMs = 20000) {
   }
 }
 
-const OPENROUTER_MODEL = 'google/gemini-2.0-flash-001';
+const OPENROUTER_MODEL = 'google/gemma-3-12b-it';
 
 // Verify the key with a real completion, not an auth check.
 //
@@ -329,7 +329,7 @@ function calculateSeoScore(altText) {
   return Math.min(score, 100);
 }
 
-// OpenRouter (google/gemini-2.0-flash-001 vision) is the only alt-text
+// OpenRouter (google/gemma-3-12b-it vision) is the only alt-text
 // provider. One vision API is one thing to fund, hold a key for, and disclose
 // in the App Store listing.
 //
