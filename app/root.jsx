@@ -1,5 +1,5 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
-import "./styles/imageaimax.css";
+import "./styles/imagenius.css";
 
 export default function App() {
   return (

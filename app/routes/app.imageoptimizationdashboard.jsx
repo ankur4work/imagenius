@@ -344,7 +344,7 @@ export async function action({ request }) {
       const { metrics, byFormat, recentActivity, topPages } = processProductsData(products, timeRange);
 
       const csvRows = [
-        ['ImageAi Max — Image Optimization Report'],
+        ['Imagenius — Image Optimization Report'],
         ['Generated:', new Date().toLocaleString()],
         ['Time Range:', timeRange],
         [''],
@@ -403,7 +403,7 @@ export async function action({ request }) {
       return {
         success: true,
         csv,
-        filename: `imageai-max-report-${timeRange}-${Date.now()}.csv`
+        filename: `imagenius-report-${timeRange}-${Date.now()}.csv`
       };
     } catch (error) {
       console.error('Error generating report:', error);

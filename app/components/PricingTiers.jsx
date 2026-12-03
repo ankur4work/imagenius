@@ -22,14 +22,14 @@ import { PLAN_TIERS, PLAN_MATRIX, PLAN_MATRIX_VALUES } from "../planCatalog";
 // per-card bullet lists ("Everything in Starter") only make sense if you have
 // already read the column to the left.
 //
-// Colours come from the CSS variables in app/styles/imageaimax.css rather than
+// Colours come from the CSS variables in app/styles/imagenius.css rather than
 // literals, so a rebrand cannot leave this file on the old brand colour while
 // the rest of the app changes.
 export default function PricingTiers({ pricingUrl }) {
   return (
     <main className="imx-page">
       <div className="imx-page-inner">
-        <p className="imx-page-eyebrow">ImageAi Max</p>
+        <p className="imx-page-eyebrow">Imagenius</p>
         <h1 className="imx-page-h1">Pick the plan that fits your catalog.</h1>
         <p className="imx-page-lead">
           Compress and convert every product image, generate SEO alt text, and track the

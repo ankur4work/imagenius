@@ -326,7 +326,7 @@ function uniqueSuffix() {
 // Falls back to the generic name when the title yields no usable slug.
 export function seoFilename(productTitle, ext) {
   const slug = slugifyTitle(productTitle);
-  return `${slug || "imageaimax"}-${uniqueSuffix()}.${ext}`;
+  return `${slug || "imagenius"}-${uniqueSuffix()}.${ext}`;
 }
 
 export async function uploadAndReplaceImage(admin, productId, originalMediaId, optimizedBuffer, altText, opts = {}) {
@@ -337,7 +337,7 @@ export async function uploadAndReplaceImage(admin, productId, originalMediaId, o
   // SEO filenames are a paid entitlement; without it the generic name is kept.
   const filename = seoNames
     ? seoFilename(productTitle, ext)
-    : `imageaimax-${Date.now()}.${ext}`;
+    : `imagenius-${Date.now()}.${ext}`;
 
   const stagedRes = await admin.graphql(
     `#graphql

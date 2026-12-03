@@ -1,33 +1,33 @@
-# ImageAi Max
+# Imagenius
 
 Shopify embedded admin app: bulk image optimization (WebP + compression), AI alt
 text, auto-optimization of new products, page-speed reporting and optimization
 analytics.
 
-Rebuild of **PixelPro Max** (previously ImageBoost SEO / PixelPerfect / OptiPix /
-ImageGenie) under a new Shopify app identity, with a new visual design: a
-blue-on-zinc palette and a soft-elevation idiom in place of PixelPro's flat
-emerald hairlines. The functionality and the pricing model are carried over
-unchanged.
+Rebrand of **ImageAi Max** (itself a rebuild of PixelPro Max, previously
+ImageBoost SEO / PixelPerfect / OptiPix / ImageGenie) under a new Shopify app
+identity. The functionality and the pricing model are carried over unchanged;
+only the name, domain and hosting moved.
 
 - **Stack:** React Router 7 · Shopify App React Router v1 · Polaris 13 · Prisma/PostgreSQL · Sharp
-- **Hosting:** Docker on Coolify, health check at `/healthz`
+- **Hosting:** Docker Compose on a plain VPS (app + Postgres + Caddy for TLS), health check at `/healthz`
 
 ---
 
 ## Configuration status
 
-Deployed and running at `https://imageaimax.onkra.online` — see `DEPLOYMENT.md`.
+Deploying to `https://imagenius.site` on a plain Docker Compose stack — see
+`DEPLOYMENT.md`.
 
 | Value | Status |
 |---|---|
-| `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | ✅ set (ImageAi Max app credentials) |
-| `SHOPIFY_APP_URL` / `application_url` | ✅ `https://imageaimax.onkra.online`, confirmed |
-| `client_id` in `shopify.app.toml` | ✅ set, and pushed to Shopify |
-| `OPENAI_API_KEY` | ✅ set (dedicated key, not shared with a sibling app). **Not yet exercised** — confirm with the "Test API key" button on the Alt text page |
-| `DATABASE_URL` | ✅ set in Coolify; `0001_init` applied. The value in `.env` is a LOCAL-dev placeholder only |
-| `SUPPORT_EMAIL` | ✅ `admin@swiftcart.live` |
-| `SHOPIFY_APP_HANDLE` | ⚠️ set to the likely value `imageai-max`, **not verified.** Confirm against a real install URL — see below |
+| `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | ⏳ pending — new Imagenius app credentials to be supplied |
+| `SHOPIFY_APP_URL` / `application_url` | ✅ `https://imagenius.site` |
+| `client_id` in `shopify.app.toml` | ⏳ still the old ImageAi Max client_id as a placeholder — replace once the Imagenius app exists in the Dev Dashboard, then re-run `shopify app deploy` |
+| `OPENAI_API_KEY` | ⏳ pending |
+| `DATABASE_URL` | ⏳ pending — new Postgres instance on the new server, not shared with any sibling app |
+| `SUPPORT_EMAIL` | ⏳ pending |
+| `SHOPIFY_APP_HANDLE` | ⚠️ assumed `imagenius`, **not verified.** Confirm against a real install URL — see below |
 
 `DATABASE_URL` must point at a **new** Postgres database. Do not reuse PixelPro
 Max's or ImageBoost SEO's: their `Session` rows hold access tokens issued to a
@@ -76,10 +76,11 @@ Dashboard and would go stale in code.
 
 ## Environment
 
-Copy `.env.example` to `.env` for local work; set the same keys in Coolify for
-the deployment. Mark them **runtime-only** in Coolify — nothing here is needed
-at build time, and flagging them build-time passes the app secret as a Docker
-build ARG, where it persists in image history.
+Copy `.env.example` to `.env` for local work; the same keys are set as runtime
+environment variables for the `app` service in `docker-compose.yml` on the
+server. Keep them out of the Dockerfile's build stage — nothing here is needed
+at build time, and passing a secret as a Docker build ARG persists it in image
+history.
 
 | Variable | Required | Purpose |
 |---|---|---|
@@ -194,7 +195,7 @@ in non-interactive environments.
 | `app/billing.server.js` | Reads live subscription state; caches **positive** results for 120s only, so a fresh subscribe unlocks instantly while a cancel relocks within the TTL. |
 | `app/plans.server.js` | Tier catalog and feature entitlements — the single source of truth for gating. |
 | `app/components/ui.jsx` | The shared presentational primitives (CommandBar, KpiStrip, Segmented, Table, Meter, Tag, ActionBar). Pages must build from these rather than re-rolling their own stat blocks. |
-| `app/styles/imageaimax.css` | The whole design system. Every colour, radius and border is a `--imx-*` variable in the `:root` block and nowhere else. |
+| `app/styles/imagenius.css` | The whole design system. Every colour, radius and border is a `--imx-*` variable in the `:root` block and nowhere else. |
 | `prisma/schema.prisma` | `Session`, `UsageCounter`, `ShopSettings`, `ImageSize` (a CDN-url → byte-size cache that removes a HEAD request per image per page render). |
 
 Features are gated **server-side** on entitlements, not just hidden in the nav —

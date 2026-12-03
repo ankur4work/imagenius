@@ -25,12 +25,12 @@ export default function App() {
   return (
     <main className="imx-page">
       <div className="imx-prose">
-        <p className="imx-page-eyebrow">ImageAi Max</p>
+        <p className="imx-page-eyebrow">Imagenius</p>
         <h1>Faster images, better rankings.</h1>
         <p className="imx-prose-meta">Image optimization and SEO for Shopify stores.</p>
 
         <p>
-          ImageAi Max compresses your product images, converts them to WebP, generates SEO
+          Imagenius compresses your product images, converts them to WebP, generates SEO
           alt text, and measures the page-speed gains — without changing how your catalog is
           organised. Install it from the Shopify App Store to get started.
         </p>

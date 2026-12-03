@@ -25,12 +25,12 @@ export default function Privacy() {
   return (
     <main className="imx-page">
       <div className="imx-prose">
-        <p className="imx-page-eyebrow">ImageAi Max</p>
+        <p className="imx-page-eyebrow">Imagenius</p>
         <h1>Privacy Policy</h1>
         <p className="imx-prose-meta">Last updated: {UPDATED}</p>
 
         <p>
-          ImageAi Max is a Shopify app that compresses product images, converts them to
+          Imagenius is a Shopify app that compresses product images, converts them to
           WebP, and generates alt text. This policy explains exactly what data the app
           handles, where it goes, and how long it is kept.
         </p>

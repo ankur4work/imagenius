@@ -1,4 +1,4 @@
-// Shared presentational primitives for the ImageAi Max admin UI.
+// Shared presentational primitives for the Imagenius admin UI.
 //
 // These exist so the five feature pages cannot drift apart. The previous build
 // repeated its page-header markup, its stat blocks and its progress bars inline
@@ -7,7 +7,7 @@
 // a third) all claiming to be the same thing.
 //
 // Everything here is markup + class names only. The classes live in
-// app/styles/imageaimax.css; no colours or sizes are declared in this file.
+// app/styles/imagenius.css; no colours or sizes are declared in this file.
 
 /* -------------------------------------------------------------------------- */
 /*  CommandBar — the page header                                              */
@@ -16,7 +16,7 @@
 // An elevated header card. The app name is a filled accent pill rather than bare
 // letterspaced text, so the brand reads as a chip and the page title stays the
 // largest thing on the row.
-export function CommandBar({ title, subtitle, eyebrow = "ImageAi Max", children }) {
+export function CommandBar({ title, subtitle, eyebrow = "Imagenius", children }) {
   return (
     <div className="imx-bar">
       <div className="imx-bar-main">
