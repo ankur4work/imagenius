@@ -6,7 +6,7 @@
 # not generate the compliance subscription, and without it the mandatory privacy
 # webhooks are unregistered.
 name = "Imagenius"
-client_id = "a12b8d4f0dedb95d87db44f6150b17f7"
+client_id = "c3f92f1cee3f130eb37e2feb3bae8d55"
 application_url = "https://imagenius.site"
 embedded = true
 
